@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "city_url": {
+      "label": "Yandex Weather city page",
+      "description": "City page URL, e.g. https://yandex.ru/pogoda/ru/moscow"
+    },
+    "refresh_minutes": {
+      "label": "Weather refresh, minutes",
+      "description": "How often to request Yandex Weather. 15 minutes by default."
+    },
+    "time_format": {
+      "label": "Time format",
+      "description": "24-hour or 12-hour with AM/PM.",
+      "opt24": "24-hour",
+      "opt12": "12-hour"
+    }
+  },
+  "days": {
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
+  },
+  "months": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec"
+  }
+}

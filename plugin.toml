@@ -1,0 +1,40 @@
+id = "aem-ru/htc-flip-clock"
+name = "HTC Flip Clock"
+version = "1.0.0"
+plugin_api = 52
+author = "AEM-RU"
+license = "MIT"
+description = "HTC-style flip clock with Yandex weather for the Noctalia desktop."
+tags = ["clock", "weather", "desktop", "htc"]
+icon = "clock"
+
+[[setting]]
+key = "city_url"
+type = "string"
+label_key = "settings.city_url.label"
+description_key = "settings.city_url.description"
+default = "https://yandex.ru/pogoda/ru/moscow"
+
+[[setting]]
+key = "refresh_minutes"
+type = "int"
+label_key = "settings.refresh_minutes.label"
+description_key = "settings.refresh_minutes.description"
+default = 15
+min = 5
+max = 120
+
+[[setting]]
+key = "time_format"
+type = "select"
+label_key = "settings.time_format.label"
+description_key = "settings.time_format.description"
+default = "24"
+options = [
+  { value = "24", label_key = "settings.time_format.opt24" },
+  { value = "12", label_key = "settings.time_format.opt12" },
+]
+
+[[desktop_widget]]
+id = "desktop"
+entry = "widget.luau"
