@@ -185,7 +185,7 @@ local function weatherBar()
     borderWidth = 1,
     radius = 14,
     paddingH = BAR_PAD,
-    paddingV = 8,
+    paddingV = 4,
     gap = BAR_GAP,
     align = "center",
   }, {
@@ -196,19 +196,22 @@ local function weatherBar()
         color = "on_surface_variant",
         maxLines = 1,
       }),
+      -- 11px keeps the full condition + «закончится около…» within the narrow column.
       ui.label({
         text = current.condition or "—",
-        fontSize = 15,
+        fontSize = 11,
         fontWeight = "bold",
         color = "on_surface",
         maxLines = 2,
       }),
     }),
+    -- 1.8× matches the original HTC icon; -30 keeps the overhang with 4px bar padding.
     ui.image({
       path = ICON_DIR .. iconFor(current.condition, day) .. ".png",
       width = ICON_SIZE,
       height = ICON_SIZE,
-      translateY = -22,
+      translateY = -30,
+      scale = 1.8,
     }),
     ui.column({ gap = 0, align = "end", width = SIDE_W }, {
       ui.label({

@@ -87,7 +87,8 @@ def parse_current(page: str) -> dict:
         m = re.search(pattern, text)
         return m.group(1) if m else default
 
-    condition = grab(r"погода сейчас:\s*([^.]+)\.")
+    # Фраза целиком, вместе с «закончится около 13:00», но без дубля температуры.
+    condition = grab(r"(?i)погода сейчас:\s*(.+?)(?:,\s*температура воздуха|\.|$)")
     temp = grab(r"Температура воздуха\s*([−+-]?\d+)°")
     feels = grab(r"ощущается как\s*([−+-]?\d+)°")
     if not temp:
