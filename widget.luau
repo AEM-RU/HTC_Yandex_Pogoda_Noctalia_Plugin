@@ -10,6 +10,7 @@ local CARD_W = (BAR_W - CARD_GAP) / 2
 local CARD_H = CARD_W
 local ICON_SIZE = 58
 local TEMP_W = 96
+local TOP_INSET = 6 -- room for the top page leaf, which overflows the square card
 local ANIM_MS = 260
 local ICON_DIR = (noctalia.pluginDir() or ".") .. "/icons/"
 local CARD_IMAGE = ICON_DIR .. "card.png"
@@ -276,12 +277,15 @@ local function render()
       hourScale = scale
     end
   end
-  desktopWidget.render(ui.column({ width = BAR_W, gap = 8, align = "center" }, {
-    ui.row({ gap = CARD_GAP, align = "center", justify = "center" }, {
-      flipCard(hours, nil, hourScale),
-      flipCard(minutes, suffix, minuteScale),
+  desktopWidget.render(ui.column({ width = BAR_W, gap = 0, align = "center" }, {
+    ui.row({ width = 1, height = TOP_INSET }),
+    ui.column({ width = BAR_W, gap = 8, align = "center" }, {
+      ui.row({ gap = CARD_GAP, align = "center", justify = "center" }, {
+        flipCard(hours, nil, hourScale),
+        flipCard(minutes, suffix, minuteScale),
+      }),
+      weatherBar(),
     }),
-    weatherBar(),
   }))
 end
 

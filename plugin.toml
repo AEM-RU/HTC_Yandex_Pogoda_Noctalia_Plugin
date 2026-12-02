@@ -1,6 +1,6 @@
 id = "aem-ru/htc-flip-clock"
 name = "HTC Flip Clock"
-version = "1.2.1"
+version = "1.2.2"
 plugin_api = 52
 author = "AEM-RU"
 license = "MIT"
