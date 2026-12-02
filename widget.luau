@@ -1,12 +1,15 @@
 --!nonstrict
 -- HTC-style desktop flip clock: system time and date, weather from Yandex Pogoda.
 
-local CARD = 150
 local BAR_W = 400
 local BAR_PAD = 14
+local BAR_PAD_V = 8
 local BAR_GAP = 8
+local CARD_GAP = 12
+local CARD_W = (BAR_W - CARD_GAP) / 2
+local CARD_H = CARD_W
 local ICON_SIZE = 58
-local SIDE_W = (BAR_W - BAR_PAD * 2 - BAR_GAP * 2 - ICON_SIZE) / 2
+local TEMP_W = 96
 local ANIM_MS = 260
 local ICON_DIR = (noctalia.pluginDir() or ".") .. "/icons/"
 local CARD_IMAGE = ICON_DIR .. "card.png"
@@ -117,10 +120,21 @@ end
 local function digit(text)
   return ui.label({
     text = text,
-    fontSize = 112,
+    fontSize = 166,
     fontWeight = "thin",
     fontFamily = "Adwaita Sans",
+    baseline = "inkCentered",
     color = "#1C1C1C",
+  })
+end
+
+local function cardLayer(index, offset, opacity)
+  return ui.image({
+    path = CARD_IMAGE,
+    width = CARD_W,
+    height = CARD_H,
+    opacity = opacity,
+    translateY = offset - index * CARD_H,
   })
 end
 
@@ -128,31 +142,44 @@ local function flipCard(text, suffix, cardScale)
   local content
   if suffix then
     content = ui.column({
-      width = CARD,
-      height = CARD,
-      translateY = -CARD,
+      width = CARD_W,
+      height = CARD_H,
+      translateY = -CARD_H,
     }, {
-      ui.column({ flexGrow = 1, align = "center", justify = "center" }, {
+      ui.column({ width = CARD_W, height = CARD_H, align = "center", justify = "center" }, {
         digit(text),
       }),
-      ui.row({ justify = "end", paddingH = 11, paddingV = 7 }, {
+      ui.row({
+        width = CARD_W,
+        height = CARD_H,
+        justify = "end",
+        align = "end",
+        paddingH = 11,
+        paddingV = 7,
+        translateY = -CARD_H,
+      }, {
         ui.label({ text = suffix, fontSize = 13, fontWeight = "bold", color = "#5A5A5A" }),
       }),
     })
   else
     content = ui.column({
-      width = CARD,
-      height = CARD,
-      translateY = -CARD,
+      width = CARD_W,
+      height = CARD_H,
+      translateY = -CARD_H,
       align = "center",
       justify = "center",
     }, {
       digit(text),
     })
   end
-  return ui.column({ width = CARD, height = CARD, scaleY = cardScale }, {
-    ui.image({ path = CARD_IMAGE, width = CARD, height = CARD }),
-    content,
+  return ui.column({ width = CARD_W, height = CARD_H }, {
+    -- Static offset copies read as the stack of HTC flip pages; they reuse the same texture.
+    cardLayer(0, 8, 0.85),
+    cardLayer(1, 4, 1),
+    ui.column({ width = CARD_W, height = CARD_H, translateY = -2 * CARD_H, scaleY = cardScale }, {
+      cardLayer(0, 0, 1),
+      content,
+    }),
   })
 end
 
@@ -177,53 +204,64 @@ local function weatherBar()
   local current = data.current
   local today = (data.daily or {})[1] or {}
   local day = isDaytime(current)
+  local barH = BAR_PAD_V * 2 + ICON_SIZE
 
-  return ui.row({
-    width = BAR_W,
-    fill = "surface_container/0.65",
-    border = "on_surface/0.08",
-    borderWidth = 1,
-    radius = 14,
-    paddingH = BAR_PAD,
-    paddingV = 4,
-    gap = BAR_GAP,
-    align = "center",
-  }, {
-    ui.column({ gap = 1, width = SIDE_W }, {
-      ui.label({
-        text = dateText(),
-        fontSize = 11,
-        color = "on_surface_variant",
-        maxLines = 1,
-      }),
-      -- 11px keeps the full condition + «закончится около…» within the narrow column.
-      ui.label({
-        text = current.condition or "—",
-        fontSize = 11,
-        fontWeight = "bold",
-        color = "on_surface",
-        maxLines = 2,
-      }),
+  -- Stack the bar background, icon and content so the icon center sits on the bar top edge.
+  return ui.column({ width = BAR_W, height = barH, align = "center" }, {
+    ui.row({
+      width = BAR_W,
+      height = barH,
+      fill = "surface_container/0.65",
+      border = "on_surface/0.08",
+      borderWidth = 1,
+      radius = 14,
     }),
-    -- 1.8× matches the original HTC icon; -30 keeps the overhang with 4px bar padding.
     ui.image({
       path = ICON_DIR .. iconFor(current.condition, day) .. ".png",
       width = ICON_SIZE,
       height = ICON_SIZE,
-      translateY = -30,
       scale = 1.8,
+      translateY = -(barH + ICON_SIZE / 2),
     }),
-    ui.column({ gap = 0, align = "end", width = SIDE_W }, {
-      ui.label({
-        text = tempText(current.temp),
-        fontSize = 30,
-        fontWeight = "bold",
-        color = "on_surface",
+    ui.row({
+      width = BAR_W,
+      height = barH,
+      paddingH = BAR_PAD,
+      paddingV = BAR_PAD_V,
+      gap = BAR_GAP,
+      align = "center",
+      translateY = -(barH + ICON_SIZE),
+    }, {
+      ui.column({ gap = 1, flexGrow = 1, minHeight = ICON_SIZE, justify = "center" }, {
+        ui.label({
+          text = dateText(),
+          fontSize = 13,
+          color = "on_surface_variant",
+          maxLines = 1,
+        }),
+        -- 11px and 3 lines fit the full condition + «закончится около…».
+        ui.label({
+          text = current.condition or "—",
+          fontSize = 14,
+          fontFamily = "Open Sans Condensed",
+          color = "on_surface",
+          maxLines = 3,
+        }),
       }),
-      ui.label({
-        text = tempText(today.temp_day) .. " / " .. tempText(today.temp_night),
-        fontSize = 11,
-        color = "on_surface_variant",
+      ui.column({ gap = 0, align = "end", width = TEMP_W, minHeight = ICON_SIZE, justify = "center" }, {
+        ui.label({
+          text = tempText(current.temp),
+          fontSize = 30,
+          fontFamily = "Open Sans Condensed",
+          fontWeight = "bold",
+          color = "on_surface",
+        }),
+        ui.label({
+          text = tempText(today.temp_day) .. " / " .. tempText(today.temp_night),
+          fontSize = 11,
+          fontFamily = "Open Sans Condensed",
+          color = "on_surface_variant",
+        }),
       }),
     }),
   })
@@ -239,7 +277,7 @@ local function render()
     end
   end
   desktopWidget.render(ui.column({ width = BAR_W, gap = 8, align = "center" }, {
-    ui.row({ gap = 12, align = "center", justify = "center" }, {
+    ui.row({ gap = CARD_GAP, align = "center", justify = "center" }, {
       flipCard(hours, nil, hourScale),
       flipCard(minutes, suffix, minuteScale),
     }),
