@@ -173,9 +173,9 @@ local function flipCard(text, suffix, cardScale)
     })
   end
   return ui.column({ width = CARD_W, height = CARD_H }, {
-    -- Static offset copies read as the stack of HTC flip pages; they reuse the same texture.
-    cardLayer(0, 8, 0.85),
-    cardLayer(1, 4, 1),
+    -- One leaf peeks below and one above; both reuse the card texture.
+    cardLayer(0, 4, 1),
+    cardLayer(1, -4, 1),
     ui.column({ width = CARD_W, height = CARD_H, translateY = -2 * CARD_H, scaleY = cardScale }, {
       cardLayer(0, 0, 1),
       content,
@@ -252,14 +252,14 @@ local function weatherBar()
         ui.label({
           text = tempText(current.temp),
           fontSize = 30,
-          fontFamily = "Open Sans Condensed",
+          fontFamily = "Adwaita Sans",
           fontWeight = "bold",
           color = "on_surface",
         }),
         ui.label({
           text = tempText(today.temp_day) .. " / " .. tempText(today.temp_night),
           fontSize = 11,
-          fontFamily = "Open Sans Condensed",
+          fontFamily = "Adwaita Sans",
           color = "on_surface_variant",
         }),
       }),
